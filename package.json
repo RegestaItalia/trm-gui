@@ -1,0 +1,171 @@
+{
+  "name": "trm-gui",
+  "version": "1.0.2",
+  "private": true,
+  "description": "TRM GUI",
+  "license": "MIT",
+  "main": "dist/main/index.js",
+  "author": "Regesta S.p.A. <support@trmregistry.com> (https://www.regestaitalia.eu/)",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:renderer\" \"npm run dev:main\" \"wait-on http://127.0.0.1:5173 && electron --inspect=5858 .\"",
+    "dev:debug": "concurrently -k \"npm run dev:renderer\" \"npm run dev:main\" \"wait-on http://127.0.0.1:5173 && electron --inspect-brk=5858 .\"",
+    "dev:renderer": "vite",
+    "dev:main": "tsc -p tsconfig.main.json --watch",
+    "build:renderer": "tsc -p tsconfig.renderer.json && vite build",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build": "npm run build:renderer && npm run build:main",
+    "start": "electron .",
+    "preview": "npm run build && electron .",
+    "runtime:prepare": "node scripts/prepare-node-runtimes.mjs",
+    "pack": "npm run runtime:prepare && electron-builder --dir",
+    "dist": "npm run runtime:prepare && electron-builder",
+    "icons:build": "node scripts/rebuild-icons.mjs",
+    "release:unsigned": "node scripts/release-unsigned.mjs"
+  },
+  "dependencies": {
+    "@trodi/electron-splashscreen": "^1.0.3",
+    "semver": "^7.8.5",
+    "trm-client": "^15.0.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.2",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/semver": "^7.7.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "concurrently": "^8.2.2",
+    "electron": "^43.2.0",
+    "electron-builder": "^26.18.0",
+    "lucide-react": "^1.22.0",
+    "radix-ui": "^1.6.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.18.8",
+    "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "shadcn": "^4.12.0",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^5.5.4",
+    "vite": "^7.3.8",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.regestaitalia.trm-gui",
+    "productName": "TRM GUI",
+    "copyright": "Copyright © Regesta S.p.A.",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "dist/main/trm/**/*",
+      "dist/shared/**/*",
+      "node_modules/**/*"
+    ],
+    "compression": "maximum",
+    "electronLanguages": [
+      "en"
+    ],
+    "afterPack": "scripts/after-pack.mjs",
+    "extraResources": [
+      {
+        "from": "src/renderer/assets/splash.html",
+        "to": "splash/splash.html"
+      },
+      {
+        "from": "src/renderer/assets/splash.png",
+        "to": "splash/splash.png"
+      },
+      {
+        "from": "LICENSE",
+        "to": "licenses/LICENSE"
+      },
+      {
+        "from": "NOTICE",
+        "to": "licenses/NOTICE"
+      },
+      {
+        "from": "dist/renderer/THIRD-PARTY-LICENSES.md",
+        "to": "licenses/THIRD-PARTY-LICENSES.md"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "build/icon.icns",
+      "artifactName": "TRM-GUI-${version}-${arch}-mac.${ext}",
+      "extraResources": [
+        {
+          "from": ".node-runtime/mac-${arch}",
+          "to": "node-runtime"
+        },
+        {
+          "from": "build/dmg/background-update.tiff",
+          "to": "dmg/background-update.tiff"
+        }
+      ]
+    },
+    "dmg": {
+      "title": "${productName} ${version}",
+      "background": "build/dmg/background.png",
+      "iconSize": 88,
+      "iconTextSize": 12,
+      "contents": [
+        {
+          "x": 210,
+          "y": 160,
+          "type": "file"
+        },
+        {
+          "x": 490,
+          "y": 160,
+          "type": "link",
+          "path": "/Applications"
+        },
+        {
+          "x": 616,
+          "y": 316,
+          "type": "file",
+          "path": "build/dmg/Copy command.txt"
+        }
+      ]
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "artifactName": "TRM-GUI-${version}-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": ".node-runtime/win-x64",
+          "to": "node-runtime"
+        }
+      ]
+    },
+    "nsis": {
+      "guid": "54ee5fa5-ef5e-5566-bc67-427bb2747dcf"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "overrides": {
+    "minimatch@9 || 10": "^11.0.31",
+    "semver@~7.7.3": "^7.8.6",
+    "tar@7": "^8.2.3"
+  }
+}

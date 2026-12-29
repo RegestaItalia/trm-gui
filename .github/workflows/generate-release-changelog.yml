@@ -1,0 +1,28 @@
+name: Generate release changelog
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: Generate release changelog
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Generate changelog.md
+        run: node scripts/generate-release-changelog.mjs
+
+      - name: Upload generated changelog
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-changelog
+          path: changelog.md
+          if-no-files-found: error
+          retention-days: 1

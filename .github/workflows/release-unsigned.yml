@@ -1,0 +1,141 @@
+name: Release unsigned builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      dist_tags:
+        description: Dist-tags to assign to the release (comma separated)
+        required: false
+        default: latest
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-unsigned
+  cancel-in-progress: false
+
+jobs:
+  generate-changelog:
+    name: Generate release changelog
+    uses: ./.github/workflows/generate-release-changelog.yml
+
+  build-and-publish:
+    name: Build and publish
+    needs: generate-changelog
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build unsigned installers
+        run: npm run release:unsigned
+
+      - name: Read release version
+        id: release
+        shell: bash
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Download generated changelog
+        uses: actions/download-artifact@v4
+        with:
+          name: release-changelog
+          path: .
+
+      - name: Publish installers to TRM Registry
+        shell: bash
+        env:
+          TRM_TOKEN: ${{ secrets.TRM_TOKEN }}
+          VERSION: ${{ steps.release.outputs.version }}
+          DIST_TAGS: ${{ inputs.dist_tags }}
+        run: |
+          set -uo pipefail
+
+          if [[ -z "${TRM_TOKEN}" ]]; then
+            echo "::error::The TRM_TOKEN repository secret is not configured."
+            exit 1
+          fi
+          if [[ ! -f changelog.md ]]; then
+            echo "::error::The root changelog.md file is missing."
+            exit 1
+          fi
+
+          encoded_version="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "${VERSION}")"
+          # The registry stores tags verbatim, so strip whitespace; an empty list falls back to latest.
+          encoded_tags="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1].split(",").map(t => t.trim()).filter(Boolean).join(",") || "latest"))' "${DIST_TAGS}")"
+
+          arm64_dmg=(release/TRM-GUI-*arm64-mac.dmg)
+          x64_dmg=(release/TRM-GUI-*x64-mac.dmg)
+          x64_exe=(release/TRM-GUI-*x64.exe)
+
+          for artifact in "${arm64_dmg[0]}" "${x64_dmg[0]}" "${x64_exe[0]}"; do
+            if [[ ! -f "${artifact}" ]]; then
+              echo "::error::Expected release artifact not found: ${artifact}"
+              exit 1
+            fi
+          done
+
+          publish_failed=0
+
+          publish() {
+            local package_name="$1"
+            local artifact="$2"
+
+            echo "Publishing ${artifact} as ${package_name}@${VERSION} with tags ${DIST_TAGS}"
+            if ! curl \
+              --fail-with-body \
+              --show-error \
+              --silent \
+              --connect-timeout 30 \
+              --max-time 1800 \
+              --header "Authorization: Bearer ${TRM_TOKEN}" \
+              --form "artifact=@${artifact}" \
+              --form "changelog=@changelog.md;type=text/markdown" \
+              "https://trmregistry.com/registry/publish/${package_name}?version=${encoded_version}&tags=${encoded_tags}"; then
+              echo "::error::Failed to publish ${package_name}@${VERSION}"
+              publish_failed=1
+            fi
+          }
+
+          publish "trm-gui-macos-arm64" "${arm64_dmg[0]}"
+          publish "trm-gui-macos-x64" "${x64_dmg[0]}"
+          publish "trm-gui-win-x64" "${x64_exe[0]}"
+
+          exit "${publish_failed}"
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          arm64_dmg=(release/TRM-GUI-*arm64-mac.dmg)
+          x64_dmg=(release/TRM-GUI-*x64-mac.dmg)
+          x64_exe=(release/TRM-GUI-*x64.exe)
+
+          for artifact in "${arm64_dmg[0]}" "${x64_dmg[0]}" "${x64_exe[0]}"; do
+            if [[ ! -f "${artifact}" ]]; then
+              echo "::error::Expected release artifact not found: ${artifact}"
+              exit 1
+            fi
+          done
+
+          gh release create "${VERSION}" \
+            "${arm64_dmg[0]}" \
+            "${x64_dmg[0]}" \
+            "${x64_exe[0]}" \
+            --title "${VERSION}" \
+            --notes-file changelog.md

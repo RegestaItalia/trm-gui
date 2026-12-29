@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  Source of background.png and background@2x.png, the macOS installer (.dmg) window background.
+  Finder draws the icons and their labels on top: positions are in package.json > build.dmg.contents.
+  The window height includes the title bar and, when enabled, the Finder path and status bars: keep the bottom ~90px empty.
+
+  background-update.tiff replaces it when the app opens a downloaded update (src/main/UpdateDiskImage.ts).
+  It shares the window size and icon positions, and must not mention "Copy command.txt", which is removed.
+
+  Render from this directory, once per scale (1 = background.png, 2 = background@2x.png):
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+    --window-size=700,550 --force-device-scale-factor=1 --screenshot="$PWD/background.png" "file://$PWD/background.html"
+  For the update, add #update to the URL, render both scales to temporary files, then:
+  tiffutil -cathidpicheck update.png update@2x.png -out background-update.tiff
+-->
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { position: relative; width: 700px; height: 550px; overflow: hidden; background: linear-gradient(#fff, #eef4f9); color: #17202a; font-family: BlinkMacSystemFont, 'Helvetica Neue', sans-serif }
+  body > *, main > * { position: absolute }
+  main { inset: 0 }
+  .installing .update, .updating .install { display: none }
+  .number { left: 32px; width: 26px; height: 26px; border-radius: 13px; background: #006eb8; color: #fff; font-size: 14px; font-weight: 600; line-height: 26px; text-align: center }
+  .title { left: 70px; font-size: 15px; font-weight: 600; line-height: 26px }
+  .title span { margin-left: 8px; padding: 3px 8px; border-radius: 10px; background: #dcecf8; color: #005a9c; font-size: 11px }
+  .text { left: 70px; font-size: 12.5px; line-height: 16px; color: #566273 }
+  .line { left: 32px; right: 32px; height: 1px; background: #d5dfe8 }
+  .command { left: 70px; width: 480px; height: 38px; padding-left: 13px; border-radius: 7px; background: #17202a; color: #eaf4fb; font: 13px/38px Menlo, monospace; white-space: pre }
+  .command b { color: #5db4ee; font-weight: 400 }
+</style>
+<div class="number" style="top:20px">1</div>
+<div class="title" style="top:20px">Drag TRM GUI into Applications</div>
+<svg width="700" height="250" style="left:0;top:0" fill="none" stroke="#006eb8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M226 108C274 62 424 62 472 104"/><path d="M450 104L474 106L472 82"/>
+</svg>
+<div class="line" style="top:250px"></div>
+<main class="install">
+<div class="number" style="top:268px">2</div>
+<div class="title" style="top:268px">Remove it from quarantine <span>First install only</span></div>
+<div class="text" style="top:296px">Open Terminal and run this command. To copy it, open the file on the right.</div>
+<div class="command" style="top:324px"><b>xattr</b> -dr com.apple.quarantine "/Applications/TRM GUI.app"</div>
+<div class="line" style="top:394px"></div>
+<div class="number" style="top:412px">3</div>
+<div class="title" style="top:412px">Open TRM GUI</div>
+<div class="text" style="top:440px">Launch it from your Applications folder.</div>
+</main>
+<main class="update">
+<div class="number" style="top:268px">2</div>
+<div class="title" style="top:268px">Choose Replace</div>
+<div class="text" style="top:296px">Finder asks because the previous version is already in Applications.</div>
+<div class="line" style="top:330px"></div>
+<div class="number" style="top:348px">3</div>
+<div class="title" style="top:348px">Open TRM GUI</div>
+<div class="text" style="top:376px">Launch it from your Applications folder.</div>
+</main>
+<script>document.body.className = location.hash === '#update' ? 'updating' : 'installing'</script>

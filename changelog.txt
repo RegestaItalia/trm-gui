@@ -1,0 +1,187 @@
+trm-gui changelog
+=================
+
+Legend
+------
+* : fixed
+! : changed
++ : added
+- : removed
+
+2026-12-29 v1.0.2
+-------------------
+! trm-client ^15.0.2
++ released under the MIT license; the installers include the license, the notice and the licenses of the bundled third-party code
++ README and changelogs: tables, task lists, strikethrough, GitHub alerts (e.g. [!NOTE]) and HTML (sanitized) are rendered
+! README and changelogs: images are loaded, over https only; an image that can't be loaded shows its description
+* publish: package visibility is taken from the latest release manifest (asked on the first publish) unless Private or Public is ticked; leaving Private unticked was treated as a request for public
+* startup no longer fails, or hangs on the splash screen, when npmjs.org can't be reached
+* registries that can't be reached (e.g. blocked by a VPN) are given up after 5 seconds, when connecting and loading the dashboard
+* a failed registry connection no longer leaves that registry selected for commands, and can be retried right away
+
+2026-12-23 v1.0.1
+-------------------
+! trm-client ^15.0.1
++ registry package page: License tab next to the README with the LICENSE and NOTICE texts shipped in the release, shown only when there are any (requires a registry that supports it)
++ publish and pack: license file and notice file fields
+* progress bars: with trm-core 11.5.0 the terminal bar was printed in the label and the status next to the bar (e.g. the publish step) was cut off; the full text is shown on hover
+
+2026-12-15 v1.0.0
+-------------------
+! first stable release: no more alpha releases, updates follow the registry "latest" tag
+! trm-client ^15.0.0 (requires trm-server 8.2.0 and, for REST connections, trm-rest 7.2.0)
++ settings: "Save the full log of actions on the system" (setting fullLogOnSystem, on by default); when off, the full log of an install, uninstall or publish is not saved in the SAP application log (transaction /ATRM/LOG still shows the action)
++ questions: the context of a question (question details, e.g. the changes an install overwrites or the objects a cleanup deletes) is shown above it in a scrollable box
++ transport import and release progress is shown as one live entry, with the current step and the elapsed time
++ system update popup: shows the importance of trm-server and trm-rest updates
++ SAP action locks a command could not release are released again when it ends
++ quitting while an action is running asks for confirmation
+* the log of an action interrupted by quitting or a crash is kept, marked as interrupted
+* closing the window while an action is running no longer crashes the app (macOS)
+* negated checkboxes keep their value when a command is retried
+
+2026-12-02 v1.0.0-alpha.24
+-------------------
+* fix semver ranges
+* fix local packages in dashboard
+
+2026-11-10 v1.0.0-alpha.23
+-------------------
++ registry release page: shows whether the release is installed on the connected system, with Install/Overwrite actions
++ registry release page: Contents tab shows the transports and entries of the release
++ registry release page: Compare tab compares two releases of the package
++ package content page: view the contents of any package release (replaces the "Package content" command page)
++ registry section: without search criteria the registry's default package list is shown, when it provides one
+! registry release page: Manifest tab uses the same view as the Manifest page
+! README links open in the default browser, never inside the app
+! logger tree table: the tab strip scrolls (arrows, mouse wheel, active tab kept in view)
+- direct trm-core and trm-registry-types dependencies (provided by trm-client)
+
+2026-11-04 v1.0.0-alpha.22
+-------------------
+! trm-client ^14.3.0
++ registry section: search a connected registry and browse package details (README, versions, dependencies, manifest, namespace)
++ compare releases page: compare any two releases of a package (distribution tags such as "latest" are resolved to versions)
++ dashboard: installed packages whose release doesn't satisfy an installed dependant's range are flagged, with an explanation dialog
++ dashboard: blocked updates summary card
++ settings: opt-in anonymous install telemetry (Privacy section, disabled by default)
+* packages already on (or past) the latest registry release are no longer marked as update-blocked
+
+2026-11-02 v1.0.0-alpha.21
+-------------------
+* trm worker crash on startup in packaged builds (cannot find module shared/releaseDiff)
+* splash screen is hidden when the startup error dialog is shown
+
+2026-11-02 v1.0.0-alpha.20
+-------------------
+* trm worker startup crash reason is reported instead of a bare "TRM worker exited (1)" (notably on Windows)
+* trm worker fatal errors are delivered before the worker exits
+
+2026-10-31 v1.0.0-alpha.19
+-------------------
+! trm-client ^14.2.0
++ dashboard: compare the installed release of a package with the latest one in the registry (changed objects, source and table changes); a Pro plan is required on the public registry
++ compare page shows the registry comparison steps in a progress bar
++ leaving the compare page cancels the running comparison
+
+2026-10-21 v1.0.0-alpha.18
+-------------------
+! updated client
+
+2026-10-21 v1.0.0-alpha.17
+-------------------
+! trm-client ^14.1.3
++ tree table log view with tabs, search, expand/collapse and xls export
++ warning dialog when updating a package blocked by dependants
++ gui specific command field defaults
+! tables page size fits the window
+! pages layout follows window resize
+* silent system reconnection on dashboard refresh
+
+2026-10-20 v1.0.0-alpha.14
+-------------------
+! update client
+
+2026-10-19 v1.0.0-alpha.13
+-------------------
+* dist tag
+
+2026-10-19 v1.0.0-alpha.12
+-------------------
+* dist tag
++ registry ua
+
+2026-10-19 v1.0.0-alpha.11
+-------------------
+* multibar layout
++ show locked objects table in failed action results
++ setting to disable TRM system package update checks
+! system package upgrades respect client, core, and server compatibility
+! package updates use the newest release allowed by installed dependants
++ show when package updates are blocked by dependants
+
+2026-10-12 v1.0.0-alpha.10
+-------------------
+* ui fixes
+* package refresh
+! client update
+
+2026-10-12 v1.0.0-alpha.9
+-------------------
+! trm-client ^13.2.1
+* table inquirer
+
+2026-10-12 v1.0.0-alpha.8
+-------------------
+! trm-client ^12.2.0
+
+2026-10-12 v1.0.0-alpha.7
+-------------------
+! trm-client ^12.1.0
+
+2026-10-11 v1.0.0-alpha.6
+-------------------
++ important log messages shown in the action result
++ show connection client
+! moved command actions into a floating footer
+! aligned dynamic command headers
+* leave the dashboard Transport cell blank when no transport exists
++ added dashboard column visibility control
+! hide registry column in dashboard (by default) when all packages share one registry
+* enter handling in inquier
+! trm-client ^12.0.0
++ propose update for trm-server/trm-rest
+
+2026-08-30 v1.0.0-alpha.5
+-------------------
+! trm-client ^11.1.2
+
+2026-08-30 v1.0.0-alpha.4
+-------------------
+* dashboard data refresh
+! 3s timeout on version check
+
+2026-08-17 v1.0.0-alpha.3
+-------------------
++ check sap connection every 10 seconds
++ compare installed packages with another system
+
+2026-07-29 v1.0.0-alpha.2
+-------------------
+* system alias/registry create
+* connect/disconnect reload package data
++ avoid client package list reload on dynamic command
+! minor graphic changes
++ connect/disconnect button from system alias and registry pages
++ disable commands that require trm dependencies when they are not met
+
+2026-07-25 v1.0.0-alpha.1
+-------------------
++ info button
+- notification button
++ disconnect from registry/logout confirm button
++ block on trm dependencies requirements not met
+
+2026-07-23 v1.0.0-alpha.0
+-------------------
++ initial alpha release for internal testing

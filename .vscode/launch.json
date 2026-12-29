@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Attach to Electron Main Process",
+      "type": "node",
+      "request": "attach",
+      "address": "127.0.0.1",
+      "port": 5858,
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "npm: build then dev",
+      "timeout": 30000,
+      "sourceMaps": true,
+      "outFiles": ["${workspaceFolder}/dist/**/*.js"],
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}
