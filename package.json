@@ -1,6 +1,6 @@
 {
   "name": "trm-gui",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "TRM GUI",
   "license": "MIT",
@@ -28,7 +28,7 @@
   "dependencies": {
     "@trodi/electron-splashscreen": "^1.0.3",
     "semver": "^7.8.5",
-    "trm-client": "^15.0.2"
+    "trm-client": "^15.0.4"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.2",
